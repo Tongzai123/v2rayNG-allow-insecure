@@ -64,3 +64,15 @@ V2rayNG/app/google-services.json
 # Ignore OS-specific files
 Thumbs.db
 .DS_Store
+.build/
+dist/
+
+# Ignore generated local core and native dependencies
+/V2rayNG/app/libs/
+
+# Ignore private signing and certificate materials
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key

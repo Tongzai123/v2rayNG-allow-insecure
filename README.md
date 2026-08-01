@@ -1,90 +1,65 @@
-# v2rayNG
+# v2rayNG allowInsecure 自定义版
 
-A V2Ray client for Android, support [Xray core](https://github.com/XTLS/Xray-core) and [v2fly core](https://github.com/v2fly/v2ray-core)
+本项目基于 [2dust/v2rayNG](https://github.com/2dust/v2rayNG) 的 `2.3.1` 版本二次开发，当前应用版本为 `2.3.1-custom.1`。它保留上游对 Xray、v2fly core 和 Android 平台的支持，并恢复了 Xray TLS 配置中的按节点 `allowInsecure` 能力。
 
-[![API](https://img.shields.io/badge/API-24%2B-yellow.svg?style=flat)](https://developer.android.com/about/versions/lollipop)
-[![Kotlin Version](https://img.shields.io/badge/Kotlin-2.4.0-blue.svg)](https://kotlinlang.org)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/2dust/v2rayNG)](https://github.com/2dust/v2rayNG/commits/master)
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayng/badge)](https://www.codefactor.io/repository/github/2dust/v2rayng)
-[![GitHub Releases](https://img.shields.io/github/downloads/2dust/v2rayNG/latest/total?logo=github)](https://github.com/2dust/v2rayNG/releases)
-[![Chat on Telegram](https://img.shields.io/badge/Chat%20on-Telegram-brightgreen.svg)](https://t.me/v2rayn)
+本项目不是 `2dust/v2rayNG` 官方版本。官方功能、官方文档和问题反馈请访问：
 
----
+- 上游仓库：[2dust/v2rayNG](https://github.com/2dust/v2rayNG)
+- 上游 Wiki：[v2rayNG Wiki](https://github.com/2dust/v2rayNG/wiki)
 
-## Download / 下载
+## 主要定制内容
 
-Download the latest release here:
+### 按节点启用不安全 TLS 校验
 
-在这里下载最新版本：
+恢复 Xray 核心对 `tlsSettings.allowInsecure` 的配置支持。应用已经存在的 `insecure` 节点字段会继续映射为该选项：
 
-[https://github.com/2dust/v2rayNG/releases](https://github.com/2dust/v2rayNG/releases)
+- 仅当节点明确设置 `insecure=1`，且未设置证书 pin 时，才会传入 `allowInsecure=true`。
+- 其他节点保持默认的证书链和主机名校验，不会被全局放宽。
+- 已配置证书 pin 或 `verifyPeerCertByName` 的节点，仍使用对应的自定义证书验证逻辑。
 
-> [!TIP]
-> v2rayNG is the mobile version. For the desktop version, please visit the v2rayN \
-> v2rayNG 是手机版，电脑版请访问 v2rayN
->
-> https://github.com/2dust/v2rayN
+### 移除应用内官方更新检查
 
----
+侧栏中的“检查更新”入口及其主界面路由已移除，更新检查器固定返回无更新，也不会向 GitHub Release API 发起请求。后续版本需要自行关注上游安全更新、同步源码并重新构建发布。
 
-### Geoip and Geosite
+### 可复现的核心构建输入
 
-- geoip.dat and geosite.dat files are in `Android/data/com.v2ray.ang/files/assets` (path may differ on some Android device)
-- download feature will get enhanced version in this [repo](https://github.com/Loyalsoldier/v2ray-rules-dat) (note: it needs a working proxy)
-- latest official [domain list](https://github.com/Loyalsoldier/v2ray-rules-dat) and [ip list](https://github.com/Loyalsoldier/geoip) can be imported manually
-- possible to use a third-party dat file in the same folder, like [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
+Xray 修改保存在 [patches/xray-core-allow-insecure.patch](patches/xray-core-allow-insecure.patch)，构建脚本位于 [scripts/build-xray-aar.ps1](scripts/build-xray-aar.ps1)。生成的 AAR、原生库、APK 和构建缓存均不提交到 Git。
 
-More in our [wiki](https://github.com/2dust/v2rayNG/wiki)
+## 安全提示
 
-### Geoip 与 Geosite
+> [!WARNING]
+> `insecure=1` 会跳过普通 TLS 证书链校验。在连接可被拦截的网络中，攻击者可能伪造服务端证书并实施中间人攻击。仅应在确认服务端身份和风险后，为确有需要的节点单独启用；不要将其设为默认值，也不要用于不可信节点。
 
-- geoip.dat 和 geosite.dat 文件位于 `Android/data/com.v2ray.ang/files/assets`（部分设备路径可能不同）
-- 下载功能将获取该 [仓库](https://github.com/Loyalsoldier/v2ray-rules-dat) 中的增强版本（注意：此功能需要一个可用的代理）
-- 最新官方 [域名列表](https://github.com/Loyalsoldier/v2ray-rules-dat) 和 [IP 列表](https://github.com/Loyalsoldier/geoip) 可手动导入
-- 也可在同一文件夹中使用第三方 dat 文件，例如 [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
+> [!IMPORTANT]
+> 自定义 APK 使用自己的签名，不能直接覆盖官方签名 APK。首次安装前通常需要卸载官方版本；以后要原地升级，必须使用同一签名密钥并提高版本码。
 
-更多内容请见我们的 [wiki](https://github.com/2dust/v2rayNG/wiki)
+## 使用说明
 
----
+### 1. 导入或编辑节点
 
-## Development guide / 开发指南
+按上游 v2rayNG 的正常方式导入节点。只有需要兼容非标准证书的节点才设置 `insecure=1`；未设置时仍使用严格 TLS 验证。
 
-### Note
+### 2. 验证连接
 
-- Android project under the V2rayNG folder can be compiled directly in Android Studio, or using the Gradle wrapper. But the v2ray core inside the aar is (probably) outdated.
-- The aar can be compiled from the Golang project [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) or [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). For a quick start, read the guides for [Go Mobile](https://github.com/golang/go/wiki/Mobile) and [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/).
-- v2rayNG can run on Android Emulators. For WSA, VPN permission needs to be granted via `appops set [package name] ACTIVATE_VPN allow`.
+先在可信网络中确认节点地址、SNI 和证书 pin 配置无误，再测试连接。出现证书问题时，优先修正服务端证书、SNI 或 pin，而不是直接启用 `insecure=1`。
 
-### 提示
+### 3. 管理更新
 
-- V2rayNG 文件夹下的 Android 项目可直接在 Android Studio 中编译，或使用 Gradle wrapper 编译。但 aar 内置的 v2ray core（可能）已过时。
-- aar 可由 Golang 项目 [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) 或 [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) 编译而成。快速入门可参考 [Go Mobile](https://github.com/golang/go/wiki/Mobile) 指南和 [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/)。
-- v2rayNG 可在 Android 模拟器上运行。对于 WSA，需要通过 `appops set [package name] ACTIVATE_VPN allow` 授予 VPN 权限。
+应用不会提示官方更新。使用者应自行关注上游发布和安全修复，并在同步依赖后重新构建自定义版本。
 
----
+## 从源码构建
 
+构建前请初始化子模块，并准备 PowerShell 7、Java、Android SDK/NDK、Go、`gomobile` 与构建脚本依赖的 Bash 环境。
 
-## GPG Verification / GPG 签名校验
-
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
-
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
+```powershell
+git submodule update --init --recursive
+pwsh -File scripts/build-xray-aar.ps1
+Set-Location V2rayNG
+.\gradlew.bat assemblePlaystoreRelease
 ```
 
----
+核心版本、补丁机制、验证结果、签名边界和后续发布要求见 [CUSTOM_BUILD.md](CUSTOM_BUILD.md)。请使用自己的签名密钥；不要将 JKS、口令文件、节点订阅或应用数据加入仓库。
 
-## Community / 社区
+## 许可证
 
-Telegram Group / Telegram 群组：
-
-[https://t.me/v2rayN](https://t.me/v2rayN)
-
-Telegram Channel / Telegram 频道：
-
-[https://t.me/github_2dust](https://t.me/github_2dust)
+本项目基于上游 v2rayNG 源码二次开发，按 [GNU General Public License v3.0](LICENSE) 发布。请在分发修改版本时保留上游版权、许可证和本项目的修改说明。
